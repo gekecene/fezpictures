@@ -5,232 +5,119 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FEZ Pictures</title>
 <meta name="description" content="Original mini series, made with AI and told like cinema.">
-<meta name="theme-color" content="#0B0B0D">
+<meta name="theme-color" content="#070707">
 <link rel="canonical" href="https://fezpictures.com/">
 <meta property="og:title" content="FEZ Pictures">
 <meta property="og:description" content="Original mini series, made with AI and told like cinema.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fezpictures.com/">
-<meta property="og:image" content="https://fezpictures.com/og.png">
+<meta property="og:image" content="https://fezpictures.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='40' fill='%230B0B0D'/%3E%3Ccircle cx='40' cy='40' r='24' fill='none' stroke='%23F3EDE2' stroke-width='4'/%3E%3Ccircle cx='57' cy='23' r='8' fill='%23F3EDE2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..500&family=Jost:wght@300;400;500&display=swap">
+<link rel="preload" as="image" href="acilis.jpg">
 <style>
-:root { --black: #0B0B0D; --cream: #F3EDE2 }
+:root { --black: #070707; --cream: #F3EDE2; --vest: #F2601D; --edge: clamp(20px, 4.4vw, 64px) }
 * { margin: 0; box-sizing: border-box }
-html { background: var(--black) }
-body { color: var(--cream); font: 400 18px/1.5 Jost, "Century Gothic", system-ui, sans-serif; -webkit-font-smoothing: antialiased }
-a { color: inherit; text-underline-offset: .35em; text-decoration-thickness: 1px }
-a:hover { text-decoration-thickness: 2px }
-a:focus-visible { outline: 2px solid var(--cream); outline-offset: 6px }
+html { background: var(--black); color: var(--cream); font: 400 18px/1.5 Jost, "Century Gothic", system-ui, sans-serif; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100% }
+body { overflow-x: clip }
+a { color: inherit }
+a:focus-visible { outline: 2px solid var(--cream); outline-offset: 5px }
+h1, h2 { font: 400 clamp(42px, 6.6vw, 104px)/1.02 "Bodoni Moda", Didot, "Playfair Display", Georgia, serif; letter-spacing: -.025em; text-wrap: balance }
+h2 { font-size: clamp(33px, 3.9vw, 66px); line-height: 1.08 }
+p { max-width: 34em; text-wrap: pretty }
+.button { display: inline-block; padding: 15px 26px; background: var(--vest); color: #0d0400; font-weight: 500; text-decoration: none; transition: background .2s }
+.button:hover { background: var(--cream) }
 
-/* Plain page: no script, or the visitor asked for less motion. */
-main { max-width: 900px; margin: auto; padding: 16vh 24px }
-.line { font-weight: 300; font-size: clamp(38px, 6.6vw, 104px); line-height: 1.12; letter-spacing: -.01em; margin-bottom: 9vh; text-wrap: balance }
-.name { letter-spacing: .44em; font-size: clamp(20px, 4.4vw, 44px) }
-.again, canvas, .hint { display: none }
-.go { display: inline-block; padding: 12px 0 }
+header { position: fixed; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 22px var(--edge); pointer-events: none }
+header a { pointer-events: auto; text-decoration: none; font-size: 16px; padding: 10px 0 }
+header .mark { display: flex; align-items: center; gap: 14px; letter-spacing: .3em; font-weight: 400 }
+header svg { width: 30px; height: 30px; overflow: visible }
+header .yt { border-bottom: 1px solid }
 
-/* Live page: everything happens on one fixed stage, driven by the scroll. */
-.live body { height: 860vh }
-.live main { max-width: none; padding: 0 }
-.live .stage { position: fixed; inset: 0; height: 100svh; overflow: hidden }
-.live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y }
-.live canvas.near { cursor: grab }
+section { position: relative; padding: 12vh var(--edge) }
+.copy { display: grid; gap: 22px }
+.hero { min-height: 100svh; display: flex; align-items: end; background: linear-gradient(#07070733, #070707cc), url(acilis.jpg) 47% / cover }
+.still { display: block; width: 100%; height: auto; margin-top: 34px }
+.end { display: grid; gap: 30px; justify-items: center; text-align: center }
+.name { font: 300 clamp(18px, 4.4vw, 44px)/1.2 Jost, "Century Gothic", sans-serif; letter-spacing: .44em; padding-left: .44em; white-space: nowrap; max-width: none }
+.foot { display: grid; gap: 14px; justify-items: center }
+.end small { font-size: 15px; opacity: .7 }
+canvas, .poster, .hint { display: none }
+
+/* Live page: the set stays on screen, the scroll moves it. */
+.live .poster, .live canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100lvh }
+.live .poster { object-fit: cover; object-position: 47% 50%; transform: scale(1.035) }
+.live canvas { opacity: 0; transition: opacity .6s; touch-action: pan-y; cursor: grab }
+.live canvas.ready { opacity: 1 }
 .live canvas.held { cursor: grabbing }
-.live .line { position: absolute; left: 50%; top: 50%; width: min(86vw, 15em); margin: 0; transform: translate(-50%, -50%); text-align: center; pointer-events: none; visibility: hidden }
-.live .again { display: block }
-.live .name { width: max-content; font-size: calc(var(--d) * .068); padding-left: .44em; white-space: nowrap }
-.live .tight { width: calc(var(--d) * .86); font-size: calc(var(--d) * .1) }
-.live .w { display: inline-block; white-space: nowrap }
-.live .c { display: inline-block; will-change: transform, opacity }
-.live .hint, .live .go { position: absolute; left: 50%; bottom: clamp(24px, 6svh, 56px); transform: translateX(-50%); transition: opacity .5s; white-space: nowrap }
-.live .hint { display: block; pointer-events: none }
-.live .off { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .5s, visibility 0s .5s }
+.live main { position: relative; z-index: 2; pointer-events: none }
+.live main a { pointer-events: auto }
+.live .still { display: none }
+.live section { padding: 0 var(--edge) }
+.live .hero { background: none; height: 100svh }
+.live .hero::before { content: ""; position: absolute; inset: 0 0 -40svh; background: linear-gradient(transparent 20%, #070707d9 72%, transparent) }
+.live .copy { position: sticky; top: 0; height: 100svh; width: 100%; align-content: center }
+.live .hero .copy { align-content: end; padding-bottom: clamp(34px, 7svh, 76px) }
+.live .copy > * { will-change: transform, opacity }
+.live .world { height: 230svh; margin-top: 130svh }
+.live .behind { height: 230svh; margin-top: 110svh }
+.live .world .copy { width: 33vw }
+.live .behind .copy { width: 33vw; margin-left: auto }
+.live .end { height: 100svh; margin-top: 140svh; padding: 0; display: block }
+.live .end .name { position: fixed; left: 0; right: 0; top: calc(var(--ring, 60vh) + var(--d, 300px) * .11); font-size: min(calc(var(--d, 300px) * .178), 7.2vw) }
+.live .end .foot { position: fixed; inset: auto 0 clamp(18px, 3.6svh, 36px) }
+.live .hint { display: inline; opacity: .75 }
+@media (max-width: 760px), (max-aspect-ratio: 9/10) {
+  html { font-size: 17px }
+  .live .world .copy, .live .behind .copy { width: 100%; align-content: end; padding-bottom: clamp(34px, 8svh, 80px); gap: 14px }
+  header .mark { letter-spacing: .22em; gap: 12px }
+}
 </style>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && window.createImageBitmap) document.documentElement.classList.add('live')</script>
 </head>
 <body>
-<main>
-  <div class="stage">
-    <canvas aria-hidden="true"></canvas>
-    <h1 class="line name">FEZ PICTURES</h1>
-    <p class="line">Original mini series,</p>
-    <p class="line">made with AI</p>
-    <p class="line">and told like cinema.</p>
-    <p class="line">Every series has its own world and its own characters.</p>
-    <p class="line tight">Between episodes, we show what broke</p>
-    <p class="line tight">and how we fixed it.</p>
-    <p class="line name again" aria-hidden="true">FEZ PICTURES</p>
-    <p class="hint" aria-hidden="true">Scroll</p>
-    <a class="go" href="https://www.youtube.com/@fezpictures">Follow on YouTube</a>
-  </div>
+<img class="poster" src="acilis.jpg" alt="">
+<canvas aria-hidden="true"></canvas>
+<header>
+  <a class="mark" href="#top"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="23.5" cy="6.5" r="3.6" fill="currentColor"/></svg>FEZ PICTURES</a>
+  <a class="yt" href="https://www.youtube.com/@fezpictures">YouTube</a>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="copy">
+      <h1>Mini series, told&nbsp;like&nbsp;cinema.</h1>
+      <p>Original stories, made with AI.</p>
+      <div><a class="button" href="https://www.youtube.com/@fezpictures">Follow on YouTube</a></div>
+    </div>
+  </section>
+  <section class="world">
+    <div class="copy">
+      <h2>Every series gets a world of its own.</h2>
+      <p>Its own places, its own characters. The first one is being made right now. <span class="hint">Drag to turn the set.</span></p>
+    </div>
+    <img class="still" src="on.jpg" width="1600" height="900" loading="lazy" alt="A miniature subway tunnel with a man in a long green coat, standing on a round metal turntable">
+  </section>
+  <section class="behind">
+    <div class="copy">
+      <h2>And we show you the back of it.</h2>
+      <p>Between episodes, Behind the Scenes shows what we tried, what broke, and how we fixed it.</p>
+    </div>
+    <img class="still" src="arka.jpg" width="1600" height="900" loading="lazy" alt="The back of the same miniature: bare plywood, cables and a tiny film camera">
+  </section>
+  <section class="end">
+    <img class="still" src="tepe.jpg" width="1600" height="900" loading="lazy" alt="">
+    <p class="name">FEZ PICTURES</p>
+    <div class="foot">
+      <a class="button" href="https://www.youtube.com/@fezpictures">Follow on YouTube</a>
+      <small>© 2026 FEZ Pictures</small>
+    </div>
+  </section>
 </main>
-<script>
-(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const root = document.documentElement; root.classList.add('live');
-  const stage = document.querySelector('.stage'), cv = stage.querySelector('canvas'), g = cv.getContext('2d');
-  const hint = stage.querySelector('.hint'), go = stage.querySelector('.go');
-  const TAU = Math.PI * 2, N = 132, LAST = 7;
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-  const mix = (a, b, t) => a + (b - a) * t;
-  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const CREAM = [243, 237, 226], TINT = [CREAM, [244, 176, 78], [122, 168, 214], [214, 122, 110], [140, 184, 142]];
-
-  // The ring is 132 short strokes. Each beat of the page gives them a new shape to fly to.
-  const bits = Array.from({ length: N }, () => ({ rx: rnd(), ry: rnd(), ra: rnd() * TAU, late: rnd(), side: rnd() * 2 - 1, ox: 0, oy: 0 }));
-  const shards = Array.from({ length: 9 }, (_, i) => ({ out: .16 + rnd() * .3, drop: rnd() * .28, rot: (rnd() - .5) * 1.1 }));
-  let w, h, m, R, cx, cy, tall;
-
-  const ring = (i, r, y = cy) => { const a = (i + .5) / N * TAU - Math.PI / 4; return [cx + Math.cos(a) * r, y + Math.sin(a) * r, a + Math.PI / 2, TAU * r / N + .6, 1]; };
-  const WORLDS = [[.12, .2, .15, 30], [.87, .22, .12, 21], [.82, .82, .2, 36], [.17, .83, .13, 24], [.52, .1, .06, 21]];
-  const world = i => { let k = 0; while (i >= WORLDS[k][3]) i -= WORLDS[k++][3]; return [k, i]; };
-  const edge = u => { // a point travelling round the cinema screen
-    const fw = tall ? w * .92 : Math.min(w * .84, h * .72 * 2.39), fh = fw / (tall ? 1.7 : 2.39), p = 2 * (fw + fh);
-    let d = ((u % 1) + 1) % 1 * p; const x = cx - fw / 2, y = h / 2 - fh / 2;
-    if (d < fw) return [x + d, y, 0, p / N + .6, 1]; d -= fw;
-    if (d < fh) return [x + fw, y + d, Math.PI / 2, p / N + .6, 1]; d -= fh;
-    if (d < fw) return [x + fw - d, y + fh, 0, p / N + .6, 1]; d -= fw;
-    return [x, y + fh - d, Math.PI / 2, p / N + .6, 1];
-  };
-  const SHAPE = [
-    i => ring(i, R),
-    i => [bits[i].rx * w, bits[i].ry * h, bits[i].ra, 10 + bits[i].late * 16, .55],
-    i => { const c = tall ? 11 : 22, r = N / c; return [(i % c + .5) / c * w, ((i / c | 0) + .5) / r * h, 0, 5, .5]; },
-    i => edge((i + .5) / N),
-    i => { const [k, j] = world(i), [x, y, r, n] = WORLDS[k], a = j / n * TAU; return [x * w + Math.cos(a) * r * m, y * h + Math.sin(a) * r * m, a + Math.PI / 2, TAU * r * m / n + .6, .8]; },
-    i => { const k = i / N * 9 | 0, s = shards[k], [x, y, a, l] = ring(i, R * 1.12), c = (k + .5) / 9 * TAU - Math.PI / 4, mx = cx + Math.cos(c) * R * 1.12, my = cy + Math.sin(c) * R * 1.12;
-           const dx = x - mx, dy = y - my, co = Math.cos(s.rot), si = Math.sin(s.rot);
-           return [mx + dx * co - dy * si + Math.cos(c) * s.out * R, my + dx * si + dy * co + Math.sin(c) * s.out * R + s.drop * R * .7, a + s.rot, l, 1]; },
-    i => ring(i, R * 1.2),
-    i => ring(i, R),
-  ];
-
-  // The planet, and the four others that join it for "its own world".
-  let spin = -Math.PI / 4, vel = .13, held = false;
-  const PLANET = [
-    () => [cx + Math.cos(spin) * R, cy + Math.sin(spin) * R, R * .046],
-    () => [w * 1.25, -h * .2, R * .07],
-    s => [mix(-.05, 1.05, clamp((s - 1.55) / .9)) * w, h * (.5 + .3 * Math.sin(s * 5)), R * .06],
-    (s, t) => [...edge(t * .05).slice(0, 2), R * .046],
-    (s, t) => { const [x, y, r] = WORLDS[0]; return [x * w + Math.cos(t * .5) * r * m, y * h + Math.sin(t * .5) * r * m, m * .03]; },
-    () => [cx + R * .2, Math.min(h - 40, cy + R * 1.35), R * .06],
-    () => [cx + Math.cos(spin) * R * 1.2, cy + Math.sin(spin) * R * 1.2, R * .055],
-    () => [cx + Math.cos(spin) * R, cy + Math.sin(spin) * R, R * .046],
-  ];
-
-  // Words are split into letters so each one can fly on its own.
-  const lines = [...stage.querySelectorAll('.line')].map(el => {
-    const text = el.textContent, cs = [];
-    if (!el.hasAttribute('aria-hidden')) el.setAttribute('aria-label', text), el.setAttribute('role', el.tagName === 'H1' ? 'heading' : 'text');
-    el.textContent = '';
-    text.split(' ').forEach((word, n) => {
-      if (n) el.append(' ');
-      const b = document.createElement('span'); b.className = 'w'; b.setAttribute('aria-hidden', 'true');
-      for (const ch of word) { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; b.append(c);
-        const a = rnd() * TAU, z = rnd() * TAU;
-        cs.push({ c, late: rnd(), ix: Math.cos(a), iy: Math.sin(a), ex: Math.cos(z), ey: Math.sin(z), ir: rnd() * 5 - 2.5, er: rnd() * 5 - 2.5, ik: .2 + rnd() * 2.6, ek: .2 + rnd() * 3.4, ox: 0, oy: 0 }); }
-      el.append(b);
-    });
-    return { el, cs, on: false };
-  });
-
-  const measure = () => {
-    w = stage.clientWidth; h = stage.clientHeight; m = Math.min(w, h); tall = h > w; cx = w / 2; cy = h / 2;
-    R = (tall ? Math.min(.82 * w, .6 * h) : Math.min(.64 * w, .66 * h)) / 2;
-    root.style.setProperty('--d', R * 2 + 'px');
-    const q = Math.min(devicePixelRatio || 1, 2); cv.width = w * q; cv.height = h * q; g.setTransform(q, 0, 0, q, 0, 0); g.lineCap = 'butt';
-    for (const l of lines) { for (const o of l.cs) o.c.style.transform = 'none';
-      for (const o of l.cs) { const b = o.c.getBoundingClientRect(); o.x = b.left + b.width / 2; o.y = b.top + b.height / 2; } }
-  };
-  addEventListener('resize', measure); measure(); document.fonts.ready.then(measure);
-
-  // Letters and strokes shy away from the pointer.
-  const mouse = { x: -9999, y: -9999 };
-  const flee = (o, x, y, reach, push) => {
-    const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1, f = d < reach ? (1 - d / reach) ** 2 * push : 0;
-    o.ox += (dx / d * f - o.ox) * .14; o.oy += (dy / d * f - o.oy) * .14;
-  };
-  let planet = [0, 0, 1], s = 0, grabAngle = 0;
-  const near = e => (s < .3 || s > LAST - .3) && Math.hypot(e.clientX - planet[0], e.clientY - planet[1]) < 44;
-  const angle = e => Math.atan2(e.clientY - cy, e.clientX - cx);
-  addEventListener('pointermove', e => {
-    if (e.pointerType === 'mouse' || held) { mouse.x = held ? -9999 : e.clientX; mouse.y = held ? -9999 : e.clientY; }
-    if (held) { let d = angle(e) - grabAngle; d -= Math.round(d / TAU) * TAU; grabAngle += d; spin += d; vel = mix(vel, d * 60, .35); }
-    else cv.classList.toggle('near', near(e));
-  });
-  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
-  cv.addEventListener('pointerdown', e => { if (!near(e)) return; held = true; grabAngle = angle(e); cv.setPointerCapture(e.pointerId); cv.classList.add('held'); });
-  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { held = false; cv.classList.remove('held'); });
-  cv.addEventListener('touchstart', e => { if (near(e.touches[0])) e.preventDefault(); }, { passive: false });
-
-  const trail = []; let start, before = 0;
-  const frame = now => {
-    start ??= now; const t = (now - start) / 1000, dt = Math.min(.05, (now - before) / 1000 || .016); before = now;
-    const goal = clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight)) * LAST;
-    s += (goal - s) * (1 - Math.exp(-dt * 9));
-    if (!held) { vel += ((vel < 0 ? -.13 : .13) - vel) * dt * .9; spin += vel * dt; }
-
-    // Each beat rests, then the strokes leave for the next shape. On arrival the logo assembles itself.
-    const intro = clamp(t / 2.2), from = Math.min(LAST - 1, s | 0), to = from + 1, move = clamp((s - from - .2) / .6);
-    g.clearRect(0, 0, w, h); g.lineWidth = Math.max(1.3, R * .0065);
-    bits.forEach((b, i) => {
-      let A = SHAPE[from](i), B = SHAPE[to](i), k = ease(clamp(move * 1.5 - b.late * .5));
-      if (intro < 1) { B = A; A = SHAPE[1](i); k = ease(clamp(intro * 1.5 - b.late * .5)); }
-      let da = B[2] - A[2]; da -= Math.round(da / Math.PI) * Math.PI;
-      const arc = Math.sin(Math.PI * k) * b.side * m * .3, dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1;
-      let x = mix(A[0], B[0], k) - dy / d * arc, y = mix(A[1], B[1], k) + dx / d * arc;
-      flee(b, x, y, 130, 46); x += b.ox; y += b.oy;
-      const a = A[2] + da * k + Math.sin(Math.PI * k) * b.side * 3, L = mix(A[3], B[3], k) / 2;
-      let light = mix(A[4], B[4], k);
-      const glow = clamp(1 - Math.hypot(x - planet[0], y - planet[1]) / (m * .24)) * clamp(1 - Math.abs(s - 2) * 1.8);
-      const len = L + glow * 9; light = Math.min(1, light + glow * .5);
-      g.strokeStyle = `rgba(243,237,226,${light})`;
-      g.beginPath(); g.moveTo(x - Math.cos(a) * len, y - Math.sin(a) * len); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
-    });
-
-    // Planet with a comet tail that only shows when it is really moving.
-    const P = PLANET[from](s, t), Q = PLANET[to](s, t), k = ease(move);
-    planet = [mix(P[0], Q[0], k), mix(P[1], Q[1], k), mix(P[2], Q[2], k) * ease(clamp(intro * 2 - 1))];
-    trail.unshift([planet[0], planet[1]]); trail.length = Math.min(trail.length, 16);
-    const end = trail[trail.length - 1];
-    if (Math.hypot(end[0] - planet[0], end[1] - planet[1]) > planet[2] * 1.6) {
-      const left = [], right = [];
-      trail.forEach((p, i) => { const a = trail[Math.max(0, i - 1)], b = trail[Math.min(trail.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
-        if (!d) return; const r = planet[2] * .85 * (1 - i / trail.length); left.push([p[0] - dy / d * r, p[1] + dx / d * r]); right.unshift([p[0] + dy / d * r, p[1] - dx / d * r]); });
-      const fade = g.createLinearGradient(...planet, ...end); fade.addColorStop(0, 'rgba(243,237,226,.5)'); fade.addColorStop(1, 'rgba(243,237,226,0)');
-      g.fillStyle = fade; g.beginPath(); for (const p of left.concat(right)) g.lineTo(...p); g.fill();
-    }
-    const many = clamp(1 - Math.abs(s - 4) * 1.6);
-    WORLDS.forEach(([x, y, r], i) => { if (!i || !many) return; const a = t * (.3 + i * .13) * (i % 2 ? -1 : 1) + i * 2;
-      g.fillStyle = `rgb(${TINT[i]})`; g.beginPath(); g.arc(x * w + Math.cos(a) * r * m, y * h + Math.sin(a) * r * m, m * (.018 + .006 * (i % 3)) * ease(many), 0, TAU); g.fill(); });
-    g.fillStyle = `rgb(${CREAM})`; g.beginPath(); g.arc(planet[0], planet[1], Math.max(0, planet[2] + (held ? 4 : 0)), 0, TAU); g.fill();
-
-    // Letters: gather before their beat, scatter after it.
-    const far = Math.hypot(w, h) * .62;
-    lines.forEach((l, n) => {
-      const d = n === 0 && t < 2.6 && s < .2 ? -.5 + .28 * clamp((t - .7) / 1.7) : s - n, on = d > -.5 && (d < .6 || n === LAST);
-      if (on !== l.on) { l.on = on; l.el.style.visibility = on ? 'visible' : 'hidden'; }
-      if (!on) return;
-      const come = clamp((-.2 - d) / .3), leave = n === LAST ? 0 : clamp((d - .2) / .4);
-      for (const o of l.cs) {
-        const i = clamp(come * 1.4 - (1 - o.late) * .4) ** 1.6, e = clamp(leave * 1.4 - o.late * .4) ** 2;
-        flee(o, o.x, o.y, 120, 34);
-        const x = o.ix * i * far + o.ex * e * far + o.ox, y = o.iy * i * far + o.ey * e * far + o.oy, z = 1 + (o.ik - 1) * i + (o.ek - 1) * e;
-        o.c.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(o.ir * i + o.er * e + o.ox * .008).toFixed(3)}rad) scale(${z.toFixed(3)})`;
-        o.c.style.opacity = clamp(1.25 - 1.25 * (i + e)).toFixed(3);
-      }
-    });
-    hint.classList.toggle('off', s > .15 || t < 2.6); go.classList.toggle('off', s < LAST - .25);
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-})();
-</script>
+<script type="module" src="sahne.js"></script>
 </body>
 </html>
